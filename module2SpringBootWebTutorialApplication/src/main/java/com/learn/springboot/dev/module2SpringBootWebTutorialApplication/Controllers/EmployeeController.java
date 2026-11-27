@@ -2,6 +2,7 @@ package com.learn.springboot.dev.module2SpringBootWebTutorialApplication.Control
 
 import com.learn.springboot.dev.module2SpringBootWebTutorialApplication.dto.EmployeeDTO;
 import com.learn.springboot.dev.module2SpringBootWebTutorialApplication.entities.EmployeeEntity;
+import com.learn.springboot.dev.module2SpringBootWebTutorialApplication.exceptions.ResourceNotFoundException;
 import com.learn.springboot.dev.module2SpringBootWebTutorialApplication.repositories.EmployeeRepository;
 import com.learn.springboot.dev.module2SpringBootWebTutorialApplication.services.EmployeeService;
 import jakarta.validation.Valid;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 
 @RestController
@@ -43,8 +45,13 @@ public class EmployeeController {
     Optional<EmployeeDTO> employeeDTO =  employeeService.getEmployeeById(id);
     return employeeDTO
             .map(employeeDTO1 -> ResponseEntity.ok(employeeDTO1))//will going to return the instance of ResponseEntity
-            .orElse(ResponseEntity.notFound().build());
+        // .orElseThrow(() -> new NoSuchElementException("Resource not found"));
+            .orElseThrow(() -> new ResourceNotFoundException("Employee not found with id: "+id));
 }
+//    @ExceptionHandler(NoSuchElementException.class)//define which kind of exception do u want to handle
+//    public ResponseEntity<String> handleEmployeeNotFound(NoSuchElementException exception){//here get the object of this NoSuchElementException
+//        return new ResponseEntity<>("Employee not found", HttpStatus.NOT_FOUND);
+//    }
 
 
     //this - (name ="inputAge"), we use when we want different names for the input and the code
@@ -60,6 +67,7 @@ public class EmployeeController {
 
         return ResponseEntity.ok(employeeService.getAllEmployees());//all the employee that we having will return from here
     }
+
 
 //    @PostMapping //for creating new resource
 //    public String createNewEmployee(){

@@ -2,6 +2,7 @@ package com.learn.springboot.dev.module2SpringBootWebTutorialApplication.service
 
 import com.learn.springboot.dev.module2SpringBootWebTutorialApplication.dto.EmployeeDTO;
 import com.learn.springboot.dev.module2SpringBootWebTutorialApplication.entities.EmployeeEntity;
+import com.learn.springboot.dev.module2SpringBootWebTutorialApplication.exceptions.ResourceNotFoundException;
 import com.learn.springboot.dev.module2SpringBootWebTutorialApplication.repositories.EmployeeRepository;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
@@ -50,6 +51,8 @@ public class EmployeeService {
     }
 
     public EmployeeDTO updateEmployeeById(Long employeeId, EmployeeDTO employeeDTO){
+        boolean exists = isExistsByEmployeeId(employeeId);
+        if(!exists) throw new ResourceNotFoundException("Employee not found with id: "+employeeId);//can throw exceptions by service
         EmployeeEntity employeeEntity = modelMapper.map(employeeDTO, EmployeeEntity.class);
         employeeEntity.setId(employeeId);
         EmployeeEntity savedEmployeeEntity = employeeRepository.save(employeeEntity);
@@ -62,14 +65,14 @@ public class EmployeeService {
 
     public boolean deleteEmployeeById(Long employeeId){
         boolean exists = isExistsByEmployeeId(employeeId);
-        if(!exists) return false;
+        if(!exists) throw new ResourceNotFoundException("Employee not found with id: "+employeeId)
         employeeRepository.deleteById(employeeId);//delete the employee
         return true;
     }
 
     public EmployeeDTO updatePartialEmployeeById(Long employeeId, Map<String, Object> updates) {
         boolean exists = isExistsByEmployeeId(employeeId);
-        if(!exists) return null;
+        if(!exists) throw new ResourceNotFoundException("Employee Not Found with id: "+employeeId);
         EmployeeEntity employeeEntity = employeeRepository.findById(employeeId).get();
         updates.forEach((field, value) ->{
         Field fieldToBeUpdated = ReflectionUtils.getRequiredField(EmployeeEntity.class, field);
