@@ -51,28 +51,32 @@ public class EmployeeService {
     }
 
     public EmployeeDTO updateEmployeeById(Long employeeId, EmployeeDTO employeeDTO){
-        boolean exists = isExistsByEmployeeId(employeeId);
-        if(!exists) throw new ResourceNotFoundException("Employee not found with id: "+employeeId);//can throw exceptions by service
+        isExistsByEmployeeId(employeeId); 
+//        boolean exists = isExistsByEmployeeId(employeeId);
+//        if(!exists) throw new ResourceNotFoundException("Employee not found with id: "+employeeId);//can throw exceptions by service
         EmployeeEntity employeeEntity = modelMapper.map(employeeDTO, EmployeeEntity.class);
         employeeEntity.setId(employeeId);
         EmployeeEntity savedEmployeeEntity = employeeRepository.save(employeeEntity);
         return modelMapper.map(savedEmployeeEntity, EmployeeDTO.class);
     }
 
-    public boolean isExistsByEmployeeId(Long employeeId){
-        return employeeRepository.existsById(employeeId);
+    public void isExistsByEmployeeId(Long employeeId){
+        boolean exists = employeeRepository.existsById(employeeId);
+        if(!exists) throw new ResourceNotFoundException("Employee not found with id: "+employeeId);
     }
 
     public boolean deleteEmployeeById(Long employeeId){
-        boolean exists = isExistsByEmployeeId(employeeId);
-        if(!exists) throw new ResourceNotFoundException("Employee not found with id: "+employeeId)
+        isExistsByEmployeeId(employeeId);
+//        boolean exists = isExistsByEmployeeId(employeeId);
+//        if(!exists) throw new ResourceNotFoundException("Employee not found with id: "+employeeId);
         employeeRepository.deleteById(employeeId);//delete the employee
         return true;
     }
 
     public EmployeeDTO updatePartialEmployeeById(Long employeeId, Map<String, Object> updates) {
-        boolean exists = isExistsByEmployeeId(employeeId);
-        if(!exists) throw new ResourceNotFoundException("Employee Not Found with id: "+employeeId);
+        isExistsByEmployeeId(employeeId);
+//        boolean exists = isExistsByEmployeeId(employeeId);
+//        if(!exists) throw new ResourceNotFoundException("Employee Not Found with id: "+employeeId);
         EmployeeEntity employeeEntity = employeeRepository.findById(employeeId).get();
         updates.forEach((field, value) ->{
         Field fieldToBeUpdated = ReflectionUtils.getRequiredField(EmployeeEntity.class, field);
